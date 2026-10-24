@@ -1,0 +1,70 @@
+import typing
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+from servicios.crear_logs import Logs
+class Evento:
+    def __init__(self, datos, eventos):
+        self.datos = datos
+        self.eventos = eventos
+        self.instrucciones = []
+
+    def convertir(self) -> list:
+        self._identifica_camera_evento()
+        self._identificar_eventos()
+        return self.instrucciones
+
+# Identifica el formato y envia los datos segun dicho formato
+    def _identifica_camera_evento(self):
+        try:
+            if not self.datos.get("format", False):
+                self.datos = self.datos["song"]
+            if isinstance(self.datos["notes"], list):
+                secciones = self.datos["notes"]
+            else:
+                dificultad = list(self.datos["notes"])
+                secciones = self.datos["notes"][dificultad[-1]]
+            self._convertir_focus_camera_evento(secciones)
+        except Exception as e:
+            Logs.crear(e)
+
+
+# Crea los Focus Camera
+    def _convertir_focus_camera_evento(self, secciones):
+        for propiedad in secciones:
+            must = propiedad.get("mustHitSection", False)
+            self.instrucciones.append({ "t": 0 if len(propiedad["sectionNotes"]) == 0 else propiedad["sectionNotes"][0][0],
+            "e": "FocusCamera", "v": { "char": 0 if must else 1, "x": 0, "y": 0 }})
+
+# Identifica el formato de los eventos y los envia a convertir
+    def _identificar_eventos(self):
+        if self.eventos.get("format", False):
+            eventosFuncion = self.eventos.get("events", [])
+        else:
+            eventosFuncion = self.eventos["song"].get("events", [])
+        for seccion in eventosFuncion:
+            tiempo = seccion[0]
+            for evento in seccion[1]:
+                self.instrucciones.append(self._convertir_eventos(tiempo, evento))
+
+# Convierte los eventos
+    def _convertir_eventos(self, tiempo = int, evento = list[str]) -> dict:
+        if evento[0] == "Add Camera Zoom":
+            return {"t" : tiempo, "e" : "ZoomCamera", 
+            "v" : { "duration": float(evento[2]) if evento[2] != '' else 0,
+            "ease": "expoOut", "mode": "stage", "zoom":  float(evento[1])* 50}}
+        elif evento[0] == "Play Animation":
+            target = "bf"
+            if evento[2] == "2" or evento[2] == "Dad":
+                target = "dad"
+            elif evento[2] == "1" or evento[2] == "BF":
+                target = "bf"
+            elif evento[2] == "GF":
+                target = "gf"
+            else:
+                target = evento[2]
+            return {"t": tiempo,
+            "e": "PlayAnimation",
+            "v": { "anim": evento[1], "force": True, "target": target}}
+        else:
+            return {"t" : tiempo, "e" : evento[0], "v" : { "v1": evento[1], "v2":  evento[2]}}

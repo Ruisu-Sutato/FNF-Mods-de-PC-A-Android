@@ -12,7 +12,7 @@ class Convertidor:
             ratings = {"normal" : 5}
             dificultades = ["normal"]
         print("Metadata convertida con exito!")
-        return {
+        return { 
         "version" : "2.2.4",
         "songName" : datos.get("song", "Canción"), 
         "artist" : "Alguien",

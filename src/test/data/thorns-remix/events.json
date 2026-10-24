@@ -1,0 +1,19 @@
+{
+	"events": [
+		[
+			50526.3157894737,
+			[
+				["Change Character", "Dad", "senpai-hatingsim-glitch"],
+				["Camera Flash", "FFFFFF", "0.5"]
+			]
+		],
+		[
+			60631.5789473684,
+			[
+				["Change Character", "Dad", "spirit-hatingsim"],
+				["Camera Flash", "FF3838", "0.5"]
+			]
+		]
+	],
+	"format": "psych_v1"
+}
