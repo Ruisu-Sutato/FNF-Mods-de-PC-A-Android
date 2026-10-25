@@ -1,0 +1,22 @@
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+from servicios.convertir_data import Data
+from servicios.convertir_personajes import Convertir_personaje
+from servicios.convertir_semana import Semana
+from servicios.convertir_speakers import Convertir_speakers
+from infraestructura.json_io import Json
+from modelos.modelo_mod import POLYMOD
+
+def comenzar():
+    cumple = False
+    while not cumple:
+        url = input("Ingresa la url de la carpeta principal del mod que deseas convertir.\n")
+        cumple = True if url != "" else False
+
+    Data().comenzar(url)
+    Semana.comenzar(url)
+    Convertir_speakers.comenzar(url)
+    Convertir_personaje.comenzar(url)
+    Json.guardar("_polymod_meta", POLYMOD, "Nuevo Mod")
+    

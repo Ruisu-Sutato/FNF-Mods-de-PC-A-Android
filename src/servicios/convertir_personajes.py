@@ -2,49 +2,56 @@ import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from infraestructura.json_io import Json
+from infraestructura.file_io import File
 from utilidades.normalizacion import Normalizacion
 from convertidores.personajes import Personaje
 from servicios.crear_logs import Logs
 class Convertir_personaje:
-    def comenzar():
+    def comenzar(url : str):
         try:
-            cumple = False
-            while not cumple:
-                url = input("Ingresa la url del archivos de personajes que deseas convertir.\n")
-                archivo_personaje = Json.leer(url)
-                cumple = archivo_personaje
-
-            cumple = False
-            while not cumple:
-                personaje = input("Que tipo de personaje es. NPC como senpai, BF o GF: ")
-                personaje = Normalizacion.opciones_usuario(personaje)
-                cumple = True if personaje != "" else False
-
-            cumple = False
-            while not cumple:
-                es_pixel = input("El persomaje es pixel Si/No ? ")
-                es_pixel = Normalizacion.opciones_usuario(es_pixel)
-                cumple = True if es_pixel != "" else False
-
-            if es_pixel == "si" or es_pixel == "s":
-                es_pixel = True
-            else:
-                es_pixel = False
-
-                #optener nombre de la url
-            nombre = Normalizacion.nombre_ultimo_archivo(url)
-
-            if personaje == "npc":
-                personaje = Personaje(archivo_personaje, nombre, es_pixel).npc()
-            elif personaje == "bf":
-                personaje = Personaje(archivo_personaje, nombre, es_pixel).bf()
-            elif personaje == "gf":
-                personaje = Personaje(archivo_personaje, nombre, es_pixel).gf()
-            else: 
-                print("Ese tipo de personaje no existe.") 
+            print(" Personajes ".center(63, "-"))
+            url = f"{url}/characters"
+            archivos = File.encontrar_archivo(url, ".json")
+            for archivo in archivos:
+                archivo_personaje = Json.leer(f"{url}/{archivo}")
+                    
+                nombre = archivo.replace(".json", "")
 
 
-            Json.guardar(nombre, personaje, "Personajes")    
-            print("Personaje convertido con exito!")
+                cumple = False
+                while not cumple:
+                    es_pixel = input(f"El persomaje {nombre} es pixel Si/No ? ")
+                    es_pixel = Normalizacion.opciones_usuario(es_pixel)
+
+                    if es_pixel == "si" or es_pixel == "s":
+                        es_pixel = True
+                        cumple = True 
+                    elif es_pixel == "no" or es_pixel == "N":
+                        es_pixel = False
+                        cumple = True 
+                    else:
+                        cumple = False
+
+                cumple = False
+                while not cumple:
+                    personaje = input(f"Que tipo de personaje es {nombre}? NPC como senpai, BF o GF: ")
+                    personaje = Normalizacion.opciones_usuario(personaje)
+
+                    if personaje == "npc":
+                        personaje = Personaje(archivo_personaje, nombre, es_pixel).npc()
+                        cumple = True
+                    elif personaje == "bf":
+                        personaje = Personaje(archivo_personaje, nombre, es_pixel).bf()
+                        cumple = True
+                    elif personaje == "gf":
+                        personaje = Personaje(archivo_personaje, nombre, es_pixel).gf()
+                        cumple = True
+                    else: 
+                        print("Ese tipo de personaje no existe.")
+                        cumple = False
+
+                Json.guardar(nombre, personaje, "Nuevo Mod/data/characters")    
+                print("Personaje convertido con exito!")
+            print("Todos los personajes fueron convertidos!")
         except Exception as e:
             Logs.crear(e, __file__)

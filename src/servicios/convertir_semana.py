@@ -3,26 +3,26 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from modelos.modelo_semana import SEMANA
 from infraestructura.json_io import Json
+from infraestructura.file_io import File
 from convertidores.semanas import Semanas
 from utilidades.normalizacion import Normalizacion
 
 class Semana:
-    def comenzar():
+    def comenzar(url : str):
+        print("Convirtiendo Semanas")
         semana = SEMANA
-        cumple = False
-        while not cumple:
-            archivo_semana = input("Ingresa la url del archivo de la semana (Week).\n")
-            archivo_semana = Json.leer(archivo_semana)
-            cumple = archivo_semana
+        url = f"{url}/weeks"
 
-        datos_semana = Semanas.convertir(archivo_semana)
+        archivos = File.encontrar_archivo(url, ".json")
+        for archivo in archivos:
+            archivo_semana = Json.leer(f"{url}/{archivo}")
 
-        semana["name"] = datos_semana["name"]
-        semana["capsule"]["name"] = datos_semana["capsule"]["name"]
-        semana["songs"] = datos_semana["songs"]
+            datos_semana = Semanas.convertir(archivo_semana)
 
-        nombre = Normalizacion.nombre_archivo_canciones(semana["capsule"]["name"])
-        Json.guardar(nombre, semana, "Week")
-        print("Semana convertida con exito!")
+            semana["name"] = datos_semana["name"]
+            semana["capsule"]["name"] = datos_semana["capsule"]["name"]
+            semana["songs"] = datos_semana["songs"]
+            semana["visible"] = datos_semana["visible"]
 
-        
+            Json.guardar(archivo.replace(".json", ""), semana, "Nuevo Mod/data/levels")
+        print("Semanas convertidas con exito!")

@@ -5,6 +5,7 @@ SEMANA = {
             "name": "New Week"
             },
             "titleAsset" : "storymenu/titles/week1",
+            "visible" : True,
             "props": [
     {
       "assetPath": "storymenu/props/dad",

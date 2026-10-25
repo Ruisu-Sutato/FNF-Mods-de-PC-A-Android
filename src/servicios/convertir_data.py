@@ -17,16 +17,13 @@ class Data:
     def __init__(self):
         pass
 
-    def comenzar(self):
+    def comenzar(self, ruta : str):
         try:
-            cumple = False
-            while not cumple:
-                ruta = input("Ingresa la url de la carpeta data del mod.\n")
-                carpetas = File.leerCarpetas(ruta)
-                cumple = True if len(carpetas) > 0 else False
+            carpetas = File.leerCarpetas(f"{ruta}/data")
+            cumple = True if len(carpetas) > 0 else False
 
             for carpeta in carpetas:
-                archivos = File.encontrar_archivo(f"{ruta}/{carpeta}", ".json")
+                archivos = File.encontrar_archivo(f"{ruta}/data/{carpeta}", ".json")
                 if len(archivos) == 0:
                     print("El directorio no contiene archivos.")
                     return
@@ -44,13 +41,13 @@ class Data:
                         url_dialogos = archivo
 
                 if url_evetos:
-                    archivo_eventos = Json.leer(f"{ruta}/{carpeta}/{url_evetos}")
+                    archivo_eventos = Json.leer(f"{ruta}/data/{carpeta}/{url_evetos}")
                 else:
                     archivo_eventos = {"events" : [], "format" : "psych_v1"}
 
-                archivo_metadata = Json.leer(f"{ruta}/{carpeta}/{canciones[0]}")
+                archivo_metadata = Json.leer(f"{ruta}/data/{carpeta}/{canciones[0]}")
 
-                self.formato = self.identificar_formato(Json.leer(f"{ruta}/{carpeta}/{canciones[0]}"))
+                self.formato = self.identificar_formato(Json.leer(f"{ruta}/data/{carpeta}/{canciones[0]}"))
 
                 if not self.formato:
                     speed = archivo_metadata["song"].get("speed", 2.2)
@@ -68,20 +65,20 @@ class Data:
                         dificultades.append(dificultad)
                     velocidad.setdefault(dificultades[-1], speed)
                
-                    notes, alt = Instrucciones(Json.leer(f"{ruta}/{carpeta}/{cancion}")).convertir()
+                    notes, alt = Instrucciones(Json.leer(f"{ruta}/data/{carpeta}/{cancion}")).convertir()
                     for dif in dificultades:
                         notas.setdefault(dif, notes)
-                eventos = Evento(Json.leer(f"{ruta}/{carpeta}/{cancion}"), archivo_eventos).convertir()
+                eventos = Evento(Json.leer(f"{ruta}/data/{carpeta}/{cancion}"), archivo_eventos).convertir()
 
 
                 self.crear_metadata(archivo_metadata, dificultades)
                 self.crear_chart(archivo_metadata, eventos, velocidad, notas, alt)
-                print(url_dialogos)
+
                 if url_dialogos:
-                    contenido = Dialogos.convertir(Json.leer(f"{ruta}/{carpeta}/{url_dialogos}"))
+                    contenido = Dialogos.convertir(Json.leer(f"{ruta}/data/{carpeta}/{url_dialogos}"))
                     dialogos_modelo = DIALOGOS
                     dialogos_modelo["dialogue"] = contenido
-                    Json.guardar(carpeta, dialogos_modelo, f"Diálogos/{carpeta}")
+                    Json.guardar(carpeta, dialogos_modelo, f"Nuevo Mod/data/dialogue/conversations")
 
                     
         except Exception as e:
@@ -118,7 +115,7 @@ class Data:
 
         nombre = Normalizacion.nombre_archivo_canciones(metadata['songName'] or "Canción")
 
-        Json.guardar(f"{nombre}-metadata", metadata, f"songs/{nombre}-android")
+        Json.guardar(f"{nombre}-metadata", metadata, f"Nuevo Mod/data/songs/{nombre}")
     
     def crear_chart(self, datos : dict, eventos: dict, velocidad : dict, notes : dict, alt : bool):
         chart = CHART
@@ -131,8 +128,8 @@ class Data:
             player = datos.get("player2", "pareja")
             script = script.replace("NOMBRE_CLASS", Normalizacion.nombre_class(player))
             script = script.replace("NOMBRE_PERSONAJE", player)
-            File.crear(f"{player}.hxc", "scripts/characters", script)
-            File.crear("alt.hxc", "scripts/notekinds", ALT_NOTEKINDS)
+            File.crear(f"{player}.hxc", "Nuevo Mod/scripts/characters", script)
+            File.crear("alt.hxc", "Nuevo Mod/scripts/notekinds", ALT_NOTEKINDS)
             print(f"La cancion {datos.get('song', '(No tiene nombre)')} contiene"\
                     " notas alternativas. Se crearon los scripts para el perfecto funcionamiento del personaje.")
 
@@ -142,7 +139,4 @@ class Data:
         
         nombre = Normalizacion.nombre_archivo_canciones(datos['song'] or "Canción")
 
-        Json.guardar(f"{nombre}-chart", chart, f"songs/{nombre}-android")
-
-Data().comenzar()
-#src/test/data
+        Json.guardar(f"{nombre}-chart", chart, f"Nuevo Mod/data/songs/{nombre}")
