@@ -1,0 +1,148 @@
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+from modelos.modelo_metadata import METADATA
+from modelos.modelo_chart import CHART
+from modelos.modelo_dialogos import DIALOGOS
+from modelos.modelos_scripts import ALT_SCRIPT, ALT_NOTEKINDS
+from infraestructura.json_io import Json
+from infraestructura.file_io import File
+from convertidores.teclas import Instrucciones
+from convertidores.eventos import Evento
+from convertidores.dialogos import Dialogos
+from utilidades.normalizacion import Normalizacion
+from servicios.crear_logs import Logs
+
+class Data:
+    def __init__(self):
+        pass
+
+    def comenzar(self):
+        try:
+            cumple = False
+            while not cumple:
+                ruta = input("Ingresa la url de la carpeta data del mod.\n")
+                carpetas = File.leerCarpetas(ruta)
+                cumple = True if len(carpetas) > 0 else False
+
+            for carpeta in carpetas:
+                archivos = File.encontrar_archivo(f"{ruta}/{carpeta}", ".json")
+                if len(archivos) == 0:
+                    print("El directorio no contiene archivos.")
+                    return
+                
+                canciones = []
+                url_evetos = False
+                url_dialogos = False
+
+                for archivo in archivos:
+                    if archivo.startswith(carpeta):
+                        canciones.append(archivo)
+                    elif archivo == "events.json":
+                        url_evetos = archivo
+                    elif archivo == "dialogue.json":
+                        url_dialogos = archivo
+
+                if url_evetos:
+                    archivo_eventos = Json.leer(f"{ruta}/{carpeta}/{url_evetos}")
+                else:
+                    archivo_eventos = {"events" : [], "format" : "psych_v1"}
+
+                archivo_metadata = Json.leer(f"{ruta}/{carpeta}/{canciones[0]}")
+
+                self.formato = self.identificar_formato(Json.leer(f"{ruta}/{carpeta}/{canciones[0]}"))
+
+                if not self.formato:
+                    speed = archivo_metadata["song"].get("speed", 2.2)
+                else:
+                    speed = archivo_metadata.get("speed", 2.2)
+
+                dificultades = []
+                velocidad = {}
+                notas = {}
+                for cancion in canciones:
+                    dificultad = cancion.replace(carpeta, "").replace(".json", "").replace("-", "")
+                    if dificultad == "":
+                        dificultades.append("normal")
+                    else:
+                        dificultades.append(dificultad)
+                    velocidad.setdefault(dificultades[-1], speed)
+               
+                    notes, alt = Instrucciones(Json.leer(f"{ruta}/{carpeta}/{cancion}")).convertir()
+                    for dif in dificultades:
+                        notas.setdefault(dif, notes)
+                eventos = Evento(Json.leer(f"{ruta}/{carpeta}/{cancion}"), archivo_eventos).convertir()
+
+
+                self.crear_metadata(archivo_metadata, dificultades)
+                self.crear_chart(archivo_metadata, eventos, velocidad, notas, alt)
+                print(url_dialogos)
+                if url_dialogos:
+                    contenido = Dialogos.convertir(Json.leer(f"{ruta}/{carpeta}/{url_dialogos}"))
+                    dialogos_modelo = DIALOGOS
+                    dialogos_modelo["dialogue"] = contenido
+                    Json.guardar(carpeta, dialogos_modelo, f"Diálogos/{carpeta}")
+
+                    
+        except Exception as e:
+            Logs.crear(e, __file__)
+
+    def identificar_formato(self, datos : dict) -> bool:
+        return True if datos.get("format", False) else False
+
+    def crear_metadata(self, datos : dict, dificultades : list):
+        metadata = METADATA
+        if not self.formato:
+            datos = datos["song"]
+
+        if isinstance(datos["notes"], dict):
+            ratings = {k: 5 for k in datos["notes"]}
+            dificultades = list(datos["notes"])
+        else:
+            ratings = {}
+            for dificultad in dificultades:
+                ratings.setdefault(dificultad, 5)
+        
+        metadata["songName"] = datos.get("song", "Canción")
+        metadata["offsets"] if datos.get("offset", {}) == 0 else datos.get("offset", {})
+        metadata["playData"]["difficulties"] = dificultades
+        metadata["playData"]["characters"]["player"] = datos.get("player1", "bf")
+        metadata["playData"]["characters"]["playerVocals"][0] = datos.get("player1", "bf")
+        metadata["playData"]["characters"]["opponent"] =  datos.get("player2", "")
+        metadata["playData"]["characters"]["opponentVocals"][0] = datos.get("player2", "")
+        metadata["playData"]["characters"]["girlfriend"] = datos.get("gfVersion", "")
+        metadata["playData"]["stage"] =  datos.get("stage", "mainStageErect")
+        metadata["playData"]["noteStyle"] =  "pixel" if datos.get("player1", "bf").endswith("pixel") else "funkin"
+        metadata["playData"]["ratings"] = ratings
+        metadata["timeChanges"][0]["bpm"] = datos.get("bpm", 123)
+
+        nombre = Normalizacion.nombre_archivo_canciones(metadata['songName'] or "Canción")
+
+        Json.guardar(f"{nombre}-metadata", metadata, f"songs/{nombre}-android")
+    
+    def crear_chart(self, datos : dict, eventos: dict, velocidad : dict, notes : dict, alt : bool):
+        chart = CHART
+        if not self.formato:
+            datos = datos["song"]
+
+
+        if alt:
+            script = ALT_SCRIPT
+            player = datos.get("player2", "pareja")
+            script = script.replace("NOMBRE_CLASS", Normalizacion.nombre_class(player))
+            script = script.replace("NOMBRE_PERSONAJE", player)
+            File.crear(f"{player}.hxc", "scripts/characters", script)
+            File.crear("alt.hxc", "scripts/notekinds", ALT_NOTEKINDS)
+            print(f"La cancion {datos.get('song', '(No tiene nombre)')} contiene"\
+                    " notas alternativas. Se crearon los scripts para el perfecto funcionamiento del personaje.")
+
+        chart["notes"] = notes
+        chart["events"] = eventos
+        chart["scrollSpeed"] = velocidad
+        
+        nombre = Normalizacion.nombre_archivo_canciones(datos['song'] or "Canción")
+
+        Json.guardar(f"{nombre}-chart", chart, f"songs/{nombre}-android")
+
+Data().comenzar()
+#src/test/data

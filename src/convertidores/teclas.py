@@ -20,7 +20,7 @@ class Instrucciones:
                 must = seccion.get("mustHitSection", False)
                 for nota in seccion.get("sectionNotes", []):
                     instruccion.append(self._identificar(nota, alt, must))
-            return {"normal" : instruccion}, tiene_alt
+            return instruccion , tiene_alt
         else:
             dificultades = {k: [] for k in self.datos["notes"]}
             for dificultad, secciones in self.datos["notes"].items():

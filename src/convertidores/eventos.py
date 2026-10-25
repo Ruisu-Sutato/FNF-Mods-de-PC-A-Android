@@ -16,17 +16,14 @@ class Evento:
 
 # Identifica el formato y envia los datos segun dicho formato
     def _identifica_camera_evento(self):
-        try:
-            if not self.datos.get("format", False):
-                self.datos = self.datos["song"]
-            if isinstance(self.datos["notes"], list):
-                secciones = self.datos["notes"]
-            else:
-                dificultad = list(self.datos["notes"])
-                secciones = self.datos["notes"][dificultad[-1]]
-            self._convertir_focus_camera_evento(secciones)
-        except Exception as e:
-            Logs.crear(e)
+        if not self.datos.get("format", False):
+            self.datos = self.datos["song"]
+        if isinstance(self.datos["notes"], list):
+            secciones = self.datos["notes"]
+        else:
+            dificultad = list(self.datos["notes"])
+            secciones = self.datos["notes"][dificultad[-1]]
+        self._convertir_focus_camera_evento(secciones)
 
 
 # Crea los Focus Camera

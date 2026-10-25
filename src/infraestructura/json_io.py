@@ -10,7 +10,7 @@ class Json:
     def leer(url : str)-> dict | False:
         try:
             if url.lstrip() == "" : return False
-            with open(f"src/{url}", "r", encoding="utf-8") as f:
+            with open(f"{url}", "r", encoding="utf-8") as f:
                 datos = json.load(f)
                 return datos
         except FileNotFoundError:

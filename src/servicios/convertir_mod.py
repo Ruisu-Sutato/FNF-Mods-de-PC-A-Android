@@ -19,7 +19,7 @@ class Mod:
         try:
             cumple = False
             while not cumple:
-                ruta = input("Ingresa la url del archivo del mod.\n")
+                cancionArchivo = input("Ingresa la url del archivo del mod.\n")
                 cancionArchivo = Json.leer(cancionArchivo)
                 cumple = cancionArchivo
 
