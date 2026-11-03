@@ -8,6 +8,7 @@ class Speakers:
             "assetPath" : f"dialogue/{self.datos.get('image', 'senpai')}",
             "scale" : self.datos.get("scale", 1),
             "offsets" : self.datos.get("position", [0, 0]),
+            "isPixel" : self.datos.get("no_antialiasing", False),
             "animations" : self.animaciones()
         }
         return speaker

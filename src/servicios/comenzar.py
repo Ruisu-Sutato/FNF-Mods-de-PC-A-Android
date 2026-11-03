@@ -19,4 +19,5 @@ def comenzar():
     Convertir_speakers.comenzar(url)
     Convertir_personaje.comenzar(url)
     Json.guardar("_polymod_meta", POLYMOD, "Nuevo Mod")
+    print("Mod convertido con exito!")
     

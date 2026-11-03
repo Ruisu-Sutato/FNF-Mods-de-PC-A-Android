@@ -40,15 +40,17 @@ class Data:
                     elif archivo == "dialogue.json":
                         url_dialogos = archivo
 
-                if url_evetos:
-                    archivo_eventos = Json.leer(f"{ruta}/data/{carpeta}/{url_evetos}")
-                else:
-                    archivo_eventos = {"events" : [], "format" : "psych_v1"}
 
                 archivo_metadata = Json.leer(f"{ruta}/data/{carpeta}/{canciones[0]}")
 
                 self.formato = self.identificar_formato(Json.leer(f"{ruta}/data/{carpeta}/{canciones[0]}"))
 
+                if url_evetos:
+                    archivo_eventos = Json.leer(f"{ruta}/data/{carpeta}/{url_evetos}")
+                else:
+                    eventos_alternativos = archivo_metadata["events"] if self.formato else archivo_metadata["song"]["events"]
+                    archivo_eventos = {"events" : eventos_alternativos, "format" : "psych_v1"}
+                
                 if not self.formato:
                     speed = archivo_metadata["song"].get("speed", 2.2)
                 else:
@@ -68,7 +70,7 @@ class Data:
                     notes, alt = Instrucciones(Json.leer(f"{ruta}/data/{carpeta}/{cancion}")).convertir()
                     for dif in dificultades:
                         notas.setdefault(dif, notes)
-                eventos = Evento(Json.leer(f"{ruta}/data/{carpeta}/{cancion}"), archivo_eventos).convertir()
+                    eventos = Evento(Json.leer(f"{ruta}/data/{carpeta}/{cancion}"), archivo_eventos).convertir()
 
 
                 self.crear_metadata(archivo_metadata, dificultades)
