@@ -1,4 +1,5 @@
 import os
+import shutil
 class File:
     def crear(nombre : str, url : str, contenido : str):
         if not os.path.exists(url):
@@ -21,11 +22,17 @@ class File:
                 for dir in archivo:
                     if dir.endswith(extension):
                         archivos_return.append(dir)
-        return archivos_return      
+        return archivos_return
 
-"""sistema = File.leerCarpetas("src/test/data")
-for carpeta in sistema:
-    print(carpeta)
-    for archivo in File.encontrar_archivo(f"src/test/data/{carpeta}", ".json"):
-        print(f"----{archivo}")"""
+    def copiar_archivo(ruta : str, nueva_ruta : str):
+        try:
+            if not os.path.exists(nueva_ruta):
+                os.makedirs(nueva_ruta)
+            shutil.copy2(ruta, nueva_ruta)
+        except FileNotFoundError:
+            print("El archivo no existe")
+        except PermissionError:
+            print("Sin permisos.")
+        except Exception as e:
+            print(e)
 

@@ -59,6 +59,7 @@ class Data:
                 dificultades = []
                 velocidad = {}
                 notas = {}
+                contine_alt = False
                 for cancion in canciones:
                     dificultad = cancion.replace(carpeta, "").replace(".json", "").replace("-", "")
                     if dificultad == "":
@@ -68,13 +69,15 @@ class Data:
                     velocidad.setdefault(dificultades[-1], speed)
                
                     notes, alt = Instrucciones(Json.leer(f"{ruta}/data/{carpeta}/{cancion}")).convertir()
+                    if alt and not contine_alt:
+                        contine_alt = True
                     for dif in dificultades:
                         notas.setdefault(dif, notes)
                     eventos = Evento(Json.leer(f"{ruta}/data/{carpeta}/{cancion}"), archivo_eventos).convertir()
 
 
                 self.crear_metadata(archivo_metadata, dificultades)
-                self.crear_chart(archivo_metadata, eventos, velocidad, notas, alt)
+                self.crear_chart(archivo_metadata, eventos, velocidad, notas, contine_alt)
 
                 if url_dialogos:
                     contenido = Dialogos.convertir(Json.leer(f"{ruta}/data/{carpeta}/{url_dialogos}"))

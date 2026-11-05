@@ -7,6 +7,7 @@ from servicios.convertir_semana import Semana
 from servicios.convertir_speakers import Convertir_speakers
 from infraestructura.json_io import Json
 from modelos.modelo_mod import POLYMOD
+from servicios.copiar_archivos import Copiar_archivos_mod
 
 def comenzar():
     cumple = False
@@ -18,6 +19,8 @@ def comenzar():
     Semana.comenzar(url)
     Convertir_speakers.comenzar(url)
     Convertir_personaje.comenzar(url)
+    Copiar_archivos_mod(url).copiar_todo()
+
     Json.guardar("_polymod_meta", POLYMOD, "Nuevo Mod")
     print("Mod convertido con exito!")
     
