@@ -9,11 +9,15 @@ from utilidades.normalizacion import Normalizacion
 
 class Semana:
     def comenzar(url : str):
-        print("Convirtiendo Semanas")
         semana = SEMANA
         url = f"{url}/weeks"
 
         archivos = File.encontrar_archivo(url, ".json")
+
+        if len(archivos) == 0:
+            return
+        
+        print("\033[94mConvirtiendo Semanas.\033[0m")
         for archivo in archivos:
             archivo_semana = Json.leer(f"{url}/{archivo}")
 
@@ -25,4 +29,4 @@ class Semana:
             semana["visible"] = datos_semana["visible"]
 
             Json.guardar(archivo.replace(".json", ""), semana, "Nuevo Mod/data/levels")
-        print("Semanas convertidas con exito!")
+        print("\033[94mSemanas convertidas con exito!\033[0m")

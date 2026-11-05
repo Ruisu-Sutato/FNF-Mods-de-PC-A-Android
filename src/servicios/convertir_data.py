@@ -20,12 +20,15 @@ class Data:
     def comenzar(self, ruta : str):
         try:
             carpetas = File.leerCarpetas(f"{ruta}/data")
-            cumple = True if len(carpetas) > 0 else False
+            if len(carpetas) == 0:
+                print("\033[31mNO CONTIENE CANCIONES!\033[0m")
+                return
 
+            print("\033[94mConvirtiendo las instrucciones de las canciones.\033[0m")
             for carpeta in carpetas:
                 archivos = File.encontrar_archivo(f"{ruta}/data/{carpeta}", ".json")
                 if len(archivos) == 0:
-                    print("El directorio no contiene archivos.")
+                    print("\033El directorio no contiene archivos.\033[0m")
                     return
                 
                 canciones = []
@@ -85,6 +88,7 @@ class Data:
                     dialogos_modelo["dialogue"] = contenido
                     Json.guardar(carpeta, dialogos_modelo, f"Nuevo Mod/data/dialogue/conversations")
 
+            print("\033[94mTodas las canciones fueron convertidas con exito!\033[0m")
                     
         except Exception as e:
             Logs.crear(e, __file__)
@@ -135,8 +139,8 @@ class Data:
             script = script.replace("NOMBRE_PERSONAJE", player)
             File.crear(f"{player}.hxc", "Nuevo Mod/scripts/characters", script)
             File.crear("alt.hxc", "Nuevo Mod/scripts/notekinds", ALT_NOTEKINDS)
-            print(f"La cancion {datos.get('song', '(No tiene nombre)')} contiene"\
-                    " notas alternativas. Se crearon los scripts para el perfecto funcionamiento del personaje.")
+            print(f"\033[33mLa cancion {datos.get('song', '(No tiene nombre)')} contiene"\
+                    " notas alternativas. Se crearon los scripts para el perfecto funcionamiento del personaje.\033[0m")
 
         chart["notes"] = notes
         chart["events"] = eventos

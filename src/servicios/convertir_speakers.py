@@ -14,6 +14,10 @@ class Convertir_speakers:
             speakers = SPEAKERS
             archivos = File.encontrar_archivo(url, ".json")
 
+            if len(archivos) == 0:
+                return
+
+            print("\033[94mConvirtiendo speakers.\033[0m")
             for archivo in archivos:
                 datos = Json.leer(f"{url}/{archivo}")
 
@@ -27,5 +31,6 @@ class Convertir_speakers:
                 speakers["animations"] = datos["animations"]
 
                 Json.guardar(nombre.lower(), speakers, "Nuevo Mod/data/dialogue/speakers")
+            print("\033[94mSpeakers convertidas con exito!\033[0m")
         except Exception as e:
             Logs.crear(e, __file__)

@@ -15,6 +15,7 @@ def comenzar():
         url = input("Ingresa la url de la carpeta principal del mod que deseas convertir.\n")
         cumple = True if url != "" else False
 
+    print("Convirtiendo Mod")
     Data().comenzar(url)
     Semana.comenzar(url)
     Convertir_speakers.comenzar(url)
@@ -22,5 +23,5 @@ def comenzar():
     Copiar_archivos_mod(url).copiar_todo()
 
     Json.guardar("_polymod_meta", POLYMOD, "Nuevo Mod")
-    print("Mod convertido con exito!")
+    print("\rMod convertido con exito!")
     

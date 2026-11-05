@@ -11,6 +11,11 @@ class Convertir_personaje:
         try:
             url = f"{url}/characters"
             archivos = File.encontrar_archivo(url, ".json")
+
+            if len(archivos) == 0:
+                return
+
+            print("\033[94mConvirtiendo personajes.\033[0m")
             for archivo in archivos:
                 archivo_personaje = Json.leer(f"{url}/{archivo}")
                     
@@ -19,6 +24,6 @@ class Convertir_personaje:
                 personaje = Personaje(archivo_personaje, nombre).npc()
 
                 Json.guardar(nombre, personaje, "Nuevo Mod/data/characters")    
-            print("Todos los personajes fueron convertidos!")
+            print("\033[94mTodos los personajes fueron convertidos!\033[0m")
         except Exception as e:
             Logs.crear(e, __file__)

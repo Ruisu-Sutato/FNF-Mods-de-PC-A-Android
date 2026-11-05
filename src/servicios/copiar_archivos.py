@@ -8,10 +8,12 @@ class Copiar_archivos_mod:
         self.ruta = ruta
 
     def copiar_todo(self):
+        print("\033[94mCopiando archivos importantes!\033[0m")
         self.personajes()
         self.icon()
         self.songs()
         self.dialogos()
+        print("\033[94mArchivos copiados!\033[0m")
 
 
     def personajes(self):
