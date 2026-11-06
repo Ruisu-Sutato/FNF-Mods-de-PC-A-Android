@@ -51,4 +51,6 @@ class Instrucciones:
             alt = True
         elif gf_canta or teclas[-1] == "GF Sing":
             tecla.setdefault("k", "gf_sing")
+        if isinstance(teclas[-1], str):
+            tecla.setdefault("k", teclas[-1])
         return tecla, alt

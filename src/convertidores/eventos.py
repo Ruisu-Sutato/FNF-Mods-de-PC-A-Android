@@ -49,7 +49,7 @@ class Evento:
         if evento[0] == "Add Camera Zoom":
             return {"t" : tiempo, "e" : "ZoomCamera", 
             "v" : { "duration": float(evento[2]) if evento[2] != '' else 0,
-            "ease": "expoOut", "mode": "stage", "zoom":  float(evento[1])}}
+            "ease": "expoOut", "mode": "stage", "zoom":  float(evento[1]) +1 }}
         elif evento[0] == "Play Animation":
             target = "bf"
             if evento[2] == "2" or evento[2] == "0" or evento[2] == "Dad":
