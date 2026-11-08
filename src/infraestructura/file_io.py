@@ -1,5 +1,6 @@
 import os
 import shutil
+from pathlib import Path
 class File:
     def crear(nombre : str, url : str, contenido : str):
         if not os.path.exists(url):
@@ -35,4 +36,7 @@ class File:
             print("Sin permisos.")
         except Exception as e:
             print(e)
+
+    def renombrar(ruta : str, nuevo_nombre : str):
+        Path(ruta).rename(nuevo_nombre)
 

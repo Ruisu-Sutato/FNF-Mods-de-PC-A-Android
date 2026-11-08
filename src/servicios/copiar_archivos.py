@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from infraestructura.file_io import File
+from infraestructura.json_io import Json
 
 class Copiar_archivos_mod:
     def __init__(self, ruta):
@@ -21,11 +22,11 @@ class Copiar_archivos_mod:
         archivos_imagenes = File.encontrar_archivo(ruta, ".png")
         archivos_xml = File.encontrar_archivo(ruta, ".xml")
 
-        if len(archivos_imagenes) < 0 or len(archivos_xml) < 0:
+        if len(archivos_imagenes) == 0 or len(archivos_xml) == 0:
             return
 
         for i in range(0 ,len(archivos_imagenes)):
-            if len(archivos_imagenes) <= i  and len(archivos_xml) <= i:
+            if len(archivos_imagenes) >= i and len(archivos_xml) >= i:
                 File.copiar_archivo(f"{ruta}/{archivos_imagenes[i]}", f"Nuevo Mod/shared/images/characters")
                 File.copiar_archivo(f"{ruta}/{archivos_xml[i]}", f"Nuevo Mod/shared/images/characters")
 
@@ -34,24 +35,34 @@ class Copiar_archivos_mod:
         ruta = f"{self.ruta}/images/icons"
         archivos = File.encontrar_archivo(ruta, ".png")
 
-        if len(archivos) < 0 :
+        if len(archivos) == 0 :
             return
 
         for icono in archivos:
             File.copiar_archivo(f"{ruta}/{icono}", f"Nuevo Mod/images/icons")
+            if not icono.lower().startswith("icon-") and not Path.exists(f"Nuevo Mod/images/icons/icon-{icono}"):
+                File.renombrar(f"Nuevo Mod/images/icons/{icono}", f"Nuevo Mod/images/icons/icon-{icono}")
 
     def songs(self):
         ruta = f"{self.ruta}/songs"
         carpetas = File.leerCarpetas(ruta)
 
-        if len(carpetas) < 0:
+        if len(carpetas) == 0:
             return
 
         for carpeta in carpetas:
             archivos = File.encontrar_archivo(f"{ruta}/{carpeta}", ".ogg")
+            metadata = Json.leer(f"Nuevo Mod/data/songs/{carpeta}/{carpeta}-metadata.json")
+            nombres = [metadata["playData"]["characters"]["opponentVocals"][0], metadata["playData"]["characters"]["playerVocals"][0]]
 
             for archivo in archivos:
                 File.copiar_archivo(f"{ruta}/{carpeta}/{archivo}", f"Nuevo Mod/songs/{carpeta}")
+                if archivo.lower().endswith("opponent.ogg") and not Path.exists(f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[0]}.ogg"):
+                    File.renombrar(f"Nuevo Mod/songs/{carpeta}/{archivo}", f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[0]}.ogg")
+
+            if archivo.lower().endswith("player.ogg") and not Path.exists(f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[1]}.ogg"):
+                File.renombrar(f"Nuevo Mod/songs/{carpeta}/{archivo}", f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[1]}.ogg")
+                
 
     def dialogos(self):
         ruta = f"{self.ruta}/images/dialogue"
@@ -59,11 +70,11 @@ class Copiar_archivos_mod:
         archivos_imagenes = File.encontrar_archivo(ruta, ".png")
         archivos_xml = File.encontrar_archivo(ruta, ".xml")
 
-        if len(archivos_imagenes) < 0 or len(archivos_xml) < 0:
+        if len(archivos_imagenes) == 0 or len(archivos_xml) == 0:
             return
 
 
         for i in range(0, len(archivos_imagenes)):
-            if len(archivos_imagenes) <= i  and len(archivos_xml) <= i:
+            if len(archivos_imagenes) >= i  and len(archivos_xml) >= i:
                 File.copiar_archivo(f"{ruta}/{archivos_imagenes[i]}", f"Nuevo Mod/images/dialogue")
                 File.copiar_archivo(f"{ruta}/{archivos_xml[i]}", f"Nuevo Mod/images/dialogue")
