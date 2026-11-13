@@ -16,7 +16,7 @@ METADATA = {
 "stage" : "",
 "noteStyle" : "",
 "ratings" : {},
-    "album" : "volume2"
+"album" : "volume2"
 },
     "generatedBy" : "Luis Angel Solis Avila",
     "timeChanges" : [{

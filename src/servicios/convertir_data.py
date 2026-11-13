@@ -12,6 +12,7 @@ from convertidores.eventos import Evento
 from convertidores.dialogos import Dialogos
 from utilidades.normalizacion import Normalizacion
 from servicios.crear_logs import Logs
+import random
 
 class Data:
     def __init__(self):
@@ -107,8 +108,11 @@ class Data:
         else:
             ratings = {}
             for dificultad in dificultades:
-                ratings.setdefault(dificultad, 5)
-        
+                ratings.setdefault(dificultad, random.Random().randint(0, 20))
+
+        album = ["volume1", "volume2", "volume3", "volume4", "expansion1", "expansion2"]
+        album = album[random.Random().randint(0, len(album) -1)]
+
         metadata["songName"] = datos.get("song", "Canción")
         metadata["offsets"] if datos.get("offset", {}) == 0 else datos.get("offset", {})
         metadata["playData"]["difficulties"] = dificultades
@@ -120,6 +124,7 @@ class Data:
         metadata["playData"]["stage"] =  datos.get("stage", "mainStageErect")
         metadata["playData"]["noteStyle"] =  "pixel" if datos.get("player1", "bf").endswith("pixel") else "funkin"
         metadata["playData"]["ratings"] = ratings
+        metadata["playData"]["album"] = album
         metadata["timeChanges"][0]["bpm"] = datos.get("bpm", 123)
 
         nombre = Normalizacion.nombre_archivo_canciones(metadata['songName'] or "Canción")
