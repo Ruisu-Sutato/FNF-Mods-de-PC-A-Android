@@ -12,6 +12,10 @@ MODELO_CARPETA = ["/data/characters",
 
 POLYMOD = {"title" : "Mi Mod", 
            "description" : "Un mod para FNF.",
-           "contributors" : [{"neme" : "Luis Angel"}],
+           "contributors" : [{"name" : "Luis Angel",
+                              "role" : "Programmer",
+                              "url" : "https://github.com/Ruisu-Sutato"}],
+            "homepage" : "https://github.com/Ruisu-Sutato/FNF-Mods-de-PC-A-Android.git",
            "api_version" : "0.8.8",
-           "mod_version" : "1.0.0"}
+           "mod_version" : "1.0.0",
+           "license" : "Apache-2.0"}
