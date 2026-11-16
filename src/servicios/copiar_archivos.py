@@ -26,7 +26,7 @@ class Copiar_archivos_mod:
             return
 
         for i in range(0 ,len(archivos_imagenes)):
-            if len(archivos_imagenes) >= i and len(archivos_xml) >= i:
+            if len(archivos_imagenes) <= i and len(archivos_xml) <= i:
                 File.copiar_archivo(f"{ruta}/{archivos_imagenes[i]}", f"Nuevo Mod/shared/images/characters")
                 File.copiar_archivo(f"{ruta}/{archivos_xml[i]}", f"Nuevo Mod/shared/images/characters")
 
@@ -75,6 +75,7 @@ class Copiar_archivos_mod:
 
 
         for i in range(0, len(archivos_imagenes)):
-            if len(archivos_imagenes) >= i  and len(archivos_xml) >= i:
+            if len(archivos_imagenes) <= i  and len(archivos_xml) <= i:
+                print(len(archivos_xml), i)
                 File.copiar_archivo(f"{ruta}/{archivos_imagenes[i]}", f"Nuevo Mod/images/dialogue")
                 File.copiar_archivo(f"{ruta}/{archivos_xml[i]}", f"Nuevo Mod/images/dialogue")
