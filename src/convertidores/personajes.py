@@ -13,7 +13,7 @@ class Personaje:
         npc_var = NPC
         npc_var["name"] = Normalizacion.nombre_personajes(self.nombre)
         npc_var["assetPath"] = self.datos.get("image", "characters/bf")
-        npc_var["scale"] = self.datos.get("scale", 4)
+        npc_var["scale"] = self.datos.get("scale", 1)
         npc_var["isPixel"] = self.datos.get("no_antialiasing", False)
         npc_var["singTime"] = self.datos.get("sing_duration", 0)
         npc_var["healthIcon"]["id"] = self.datos.get("healthicon", "bf")

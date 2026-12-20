@@ -4,7 +4,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 from modelos.modelo_metadata import METADATA
 from modelos.modelo_chart import CHART
 from modelos.modelo_dialogos import DIALOGOS
-from modelos.modelos_scripts import ALT_SCRIPT, ALT_NOTEKINDS
+from modelos.modelos_scripts import ALT_SCRIPT, ALT_NOTEKINDS, CASE_ALT, EVENTO_ALT_IDLE, CASE_GF_SING_PLAYER
+from modelos.modelos_scripts import CASE_GF_SING, FUNCION_ONNOTEMISS, FUNCION_ONNOTEMISS_PLAYER
 from infraestructura.json_io import Json
 from infraestructura.file_io import File
 from convertidores.teclas import Instrucciones
@@ -29,7 +30,7 @@ class Data:
             for carpeta in carpetas:
                 archivos = File.encontrar_archivo(f"{ruta}/data/{carpeta}", ".json")
                 if len(archivos) == 0:
-                    print("\033El directorio no contiene archivos.\033[0m")
+                    print(f"\033El directorio {carpeta} no contiene archivos.\033[0m")
                     return
                 
                 canciones = []
@@ -44,7 +45,7 @@ class Data:
                     elif archivo == "dialogue.json":
                         url_dialogos = archivo
 
-
+                print(f"Convirtiendo la canción {carpeta}.")
                 archivo_metadata = Json.leer(f"{ruta}/data/{carpeta}/{canciones[0]}")
 
                 self.formato = self.identificar_formato(Json.leer(f"{ruta}/data/{carpeta}/{canciones[0]}"))
@@ -54,40 +55,48 @@ class Data:
                 else:
                     eventos_alternativos = archivo_metadata["events"] if self.formato else archivo_metadata["song"]["events"]
                     archivo_eventos = {"events" : eventos_alternativos, "format" : "psych_v1"}
-                
-                if not self.formato:
-                    speed = archivo_metadata["song"].get("speed", 2.2)
-                else:
-                    speed = archivo_metadata.get("speed", 2.2)
+
 
                 dificultades = []
                 velocidad = {}
                 notas = {}
-                contine_alt = False
+                propiedades_cancion = any
                 for cancion in canciones:
                     dificultad = cancion.replace(carpeta, "").replace(".json", "").replace("-", "")
                     if dificultad == "":
                         dificultades.append("normal")
                     else:
                         dificultades.append(dificultad)
+
+                    archivo_speed = Json.leer(f"{ruta}/data/{carpeta}/{cancion}")
+
+                    if not self.formato:
+                        speed = archivo_speed["song"].get("speed", 2.2)
+                    else:
+                        speed = archivo_speed.get("speed", 2.2)
+
                     velocidad.setdefault(dificultades[-1], speed)
+                    
                
-                    notes, alt = Instrucciones(Json.leer(f"{ruta}/data/{carpeta}/{cancion}")).convertir()
-                    if alt and not contine_alt:
-                        contine_alt = True
+                    notes, propiedades = Instrucciones(Json.leer(f"{ruta}/data/{carpeta}/{cancion}")).convertir()
+                    propiedades_cancion = propiedades if propiedades_cancion == any else propiedades_cancion
+                    
                     for dif in dificultades:
                         notas.setdefault(dif, notes)
-                    eventos = Evento(Json.leer(f"{ruta}/data/{carpeta}/{cancion}"), archivo_eventos).convertir()
-
+                    eventos, evento_alt_idle = Evento(Json.leer(f"{ruta}/data/{carpeta}/{cancion}"), archivo_eventos).convertir()
+                    propiedades_cancion["eventos"] = {"alt_idle" : evento_alt_idle}
 
                 self.crear_metadata(archivo_metadata, dificultades)
-                self.crear_chart(archivo_metadata, eventos, velocidad, notas, contine_alt)
+                self.crear_chart(archivo_metadata, eventos, velocidad, notas, propiedades_cancion)
+                print(f"Canción {carpeta} convertida con exito!")
 
                 if url_dialogos:
+                    print(f"Convirtiendo dialogos de la cancion {carpeta}")
                     contenido = Dialogos.convertir(Json.leer(f"{ruta}/data/{carpeta}/{url_dialogos}"))
                     dialogos_modelo = DIALOGOS
                     dialogos_modelo["dialogue"] = contenido
                     Json.guardar(carpeta, dialogos_modelo, f"Nuevo Mod/data/dialogue/conversations")
+                    print(f"Dialogos de la canción {carpeta} convertida con exito!")
 
             print("\033[94mTodas las canciones fueron convertidas con exito!\033[0m")
                     
@@ -95,7 +104,7 @@ class Data:
             Logs.crear(e, __file__)
 
     def identificar_formato(self, datos : dict) -> bool:
-        return True if datos.get("format", False) else False
+        return datos.get("format", False)
 
     def crear_metadata(self, datos : dict, dificultades : list):
         metadata = METADATA
@@ -131,21 +140,12 @@ class Data:
 
         Json.guardar(f"{nombre}-metadata", metadata, f"Nuevo Mod/data/songs/{nombre}")
     
-    def crear_chart(self, datos : dict, eventos: dict, velocidad : dict, notes : dict, alt : bool):
+    def crear_chart(self, datos : dict, eventos: dict, velocidad : dict, notes : dict, propiedades : dict):
         chart = CHART
         if not self.formato:
             datos = datos["song"]
 
-
-        if alt:
-            script = ALT_SCRIPT
-            player = datos.get("player2", "pareja")
-            script = script.replace("NOMBRE_CLASS", Normalizacion.nombre_class(player))
-            script = script.replace("NOMBRE_PERSONAJE", player)
-            File.crear(f"{player}.hxc", "Nuevo Mod/scripts/characters", script)
-            File.crear("alt.hxc", "Nuevo Mod/scripts/notekinds", ALT_NOTEKINDS)
-            print(f"\033[33mLa cancion {datos.get('song', '(No tiene nombre)')} contiene"\
-                    " notas alternativas. Se crearon los scripts para el perfecto funcionamiento del personaje.\033[0m")
+        self.crear_script(propiedades, datos.get("player1", False), datos.get("player2", False), datos.get("gfVersion", False))
 
         chart["notes"] = notes
         chart["events"] = eventos
@@ -154,3 +154,71 @@ class Data:
         nombre = Normalizacion.nombre_archivo_canciones(datos['song'] or "Canción")
 
         Json.guardar(f"{nombre}-chart", chart, f"Nuevo Mod/data/songs/{nombre}")
+
+
+    def crear_script(self, propiedades = dict(), player = str, oponente = str, gf = str):
+        if player:
+            script_player = ALT_SCRIPT
+
+            if propiedades["player"]["sing_alt"]:
+                script_player = script_player.replace("// CASE_REMPLAZA", CASE_ALT.replace("/*!*/", "!"))
+
+            if propiedades["gf_sing"]["sing"]:
+                script_player = script_player.replace("// CASE_REMPLAZA", CASE_GF_SING_PLAYER)
+                script_player = script_player.replace("// FUNCTION_REMPLAZA", FUNCION_ONNOTEMISS_PLAYER)
+
+            if propiedades["player"]["sing_alt"] or propiedades["gf_sing"]["sing"]:
+                script_player = script_player.replace("NOMBRE_CLASS", Normalizacion.nombre_class(player))
+                script_player = script_player.replace("NOMBRE_PERSONAJE", player)
+                File.crear(f"{player}.hxc", "Nuevo Mod/scripts/characters", script_player)
+                print(f"\033[33m Se crearon los scripts para el perfecto funcionamiento del personaje {player}.\033[0m")
+
+        if propiedades["oponente"]["sing_alt"] and oponente:
+            script_oponente = ALT_SCRIPT
+            script_oponente = script_oponente.replace("// CASE_REMPLAZA", CASE_ALT.replace("/*!*/", ""))
+
+            script_oponente = script_oponente.replace("NOMBRE_CLASS", Normalizacion.nombre_class(oponente))
+            script_oponente = script_oponente.replace("NOMBRE_PERSONAJE", oponente)
+            File.crear(f"{oponente}.hxc", "Nuevo Mod/scripts/characters", script_oponente)
+            print(f"\033[33m Se crearon los scripts para el perfecto funcionamiento del personaje {oponente}.\033[0m")
+
+
+        if gf:
+            script_gf = ALT_SCRIPT
+            if propiedades["gf_sing"]["sing"]:
+                script_gf = script_gf.replace("// CASE_REMPLAZA", CASE_GF_SING)
+                script_gf = script_gf.replace("// FUNCTION_REMPLAZA", FUNCION_ONNOTEMISS)
+                File.crear("gf_sing.hxc", "Nuevo Mod/scripts/notekinds", ALT_NOTEKINDS.replace("alt", "gf_sing"))
+
+            elif propiedades["gf_sing"]["sing"] and propiedades["gf_sing"]["sing_alt"]:
+                script_gf = script_gf.replace("// CASE_REMPLAZA", CASE_ALT.replace("if (/*!*/event.note.mustPress) return;", ""))
+                script_gf = script_gf.replace("// CASE_REMPLAZA", CASE_ALT.replace("alt", "alt_gf"))
+
+            if propiedades["gf_sing"]["sing"] or (propiedades["gf_sing"]["sing"] and propiedades["gf_sing"]["sing_alt"]):
+                script_gf = script_gf.replace("NOMBRE_CLASS", Normalizacion.nombre_class(gf))
+                script_gf = script_gf.replace("NOMBRE_PERSONAJE", gf)
+                File.crear(f"{gf}.hxc", "Nuevo Mod/scripts/characters", script_gf)
+                print(f"\033[33m Se crearon los scripts para el perfecto funcionamiento del personaje {gf}.\033[0m")
+
+        if propiedades["eventos"]["alt_idle"]:
+            File.crear("eventoAltIdle.hxc", "Nuevo Mod/scripts/events", EVENTO_ALT_IDLE)
+            print(f"\033[33m Se crearon el script para el perfecto funcionamiento de las animaciónes de idle alt!.\033[0m")
+
+        if propiedades["player"]["sing_alt"] or propiedades["oponente"]["sing_alt"] or propiedades["gf_sing"]["sing_alt"]:
+            File.crear("alt.hxc", "Nuevo Mod/scripts/notekinds", ALT_NOTEKINDS)
+
+
+"""
+self.propiedades = {
+            "player" : {
+                "sing_alt" : False
+            },
+            "oponente" :{
+                "sing_alt" : False
+            },
+            "gf_sing" : {
+                "sing" : False,
+                "sing_alt" : False
+            }
+        }
+"""

@@ -8,11 +8,12 @@ class Evento:
         self.datos = datos
         self.eventos = eventos
         self.instrucciones = []
+        self.evento_alt_idle = False
 
     def convertir(self) -> list:
         self._identifica_camera_evento()
         self._identificar_eventos()
-        return self.instrucciones
+        return self.instrucciones, self.evento_alt_idle
 
 # Identifica el formato y envia los datos segun dicho formato
     def _identifica_camera_evento(self):
@@ -63,5 +64,20 @@ class Evento:
             return {"t": tiempo,
             "e": "PlayAnimation",
             "v": { "anim": evento[1], "force": True, "target": target}}
+        elif evento[0] == "Alt Idle Animation":
+            if evento[1].lower() == "Dad" or evento[1] == "0":
+                v1 = "0"
+            elif evento[1].lower() == "GF" or evento[1] == "1":
+                v1 = "1"
+            elif evento[1].lower() == "BF" or evento[1] == "2":
+                v1 = "2"
+            else:
+                v1 = "0"
+            self.evento_alt_idle = True
+            return {"t" : tiempo, "e" : "alt_idle", "v" : { "v1": v1, "v2":  evento[2]}}
+        elif evento[0] == "Hey!":
+            return {"t": tiempo,
+            "e": "PlayAnimation",
+            "v": { "anim": "hey", "force": True, "target": "bf"}}
         else:
             return {"t" : tiempo, "e" : evento[0], "v" : { "v1": evento[1], "v2":  evento[2]}}

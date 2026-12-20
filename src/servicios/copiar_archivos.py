@@ -22,13 +22,15 @@ class Copiar_archivos_mod:
         archivos_imagenes = File.encontrar_archivo(ruta, ".png")
         archivos_xml = File.encontrar_archivo(ruta, ".xml")
 
+
         if len(archivos_imagenes) == 0 or len(archivos_xml) == 0:
             return
 
         for i in range(0 ,len(archivos_imagenes)):
-            if len(archivos_imagenes) <= i and len(archivos_xml) <= i:
-                File.copiar_archivo(f"{ruta}/{archivos_imagenes[i]}", f"Nuevo Mod/shared/images/characters")
-                File.copiar_archivo(f"{ruta}/{archivos_xml[i]}", f"Nuevo Mod/shared/images/characters")
+            File.copiar_archivo(f"{ruta}/{archivos_imagenes[i]}", f"Nuevo Mod/shared/images/characters")
+
+        for i in range(0 ,len(archivos_xml)):
+            File.copiar_archivo(f"{ruta}/{archivos_xml[i]}", f"Nuevo Mod/shared/images/characters")
 
 
     def icon(self):
@@ -55,6 +57,9 @@ class Copiar_archivos_mod:
             metadata = Json.leer(f"Nuevo Mod/data/songs/{carpeta}/{carpeta}-metadata.json")
             nombres = [metadata["playData"]["characters"]["opponentVocals"][0], metadata["playData"]["characters"]["playerVocals"][0]]
 
+            if isinstance(nombres[0], str) and isinstance(nombres[0], str):
+                return
+            
             for archivo in archivos:
                 File.copiar_archivo(f"{ruta}/{carpeta}/{archivo}", f"Nuevo Mod/songs/{carpeta}")
                 if archivo.lower().endswith("opponent.ogg") and not Path.exists(f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[0]}.ogg"):
@@ -75,7 +80,7 @@ class Copiar_archivos_mod:
 
 
         for i in range(0, len(archivos_imagenes)):
-            if len(archivos_imagenes) <= i  and len(archivos_xml) <= i:
-                print(len(archivos_xml), i)
-                File.copiar_archivo(f"{ruta}/{archivos_imagenes[i]}", f"Nuevo Mod/images/dialogue")
-                File.copiar_archivo(f"{ruta}/{archivos_xml[i]}", f"Nuevo Mod/images/dialogue")
+            File.copiar_archivo(f"{ruta}/{archivos_imagenes[i]}", f"Nuevo Mod/images/dialogue")
+
+        for i in range(0, len(archivos_xml)):
+            File.copiar_archivo(f"{ruta}/{archivos_xml[i]}", f"Nuevo Mod/images/dialogue")
