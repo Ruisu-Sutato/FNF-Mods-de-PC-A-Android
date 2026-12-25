@@ -1,6 +1,4 @@
-import sys
 from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from infraestructura.file_io import File
 from infraestructura.json_io import Json
 
@@ -56,9 +54,6 @@ class Copiar_archivos_mod:
             archivos = File.encontrar_archivo(f"{ruta}/{carpeta}", ".ogg")
             metadata = Json.leer(f"Nuevo Mod/data/songs/{carpeta}/{carpeta}-metadata.json")
             nombres = [metadata["playData"]["characters"]["opponentVocals"][0], metadata["playData"]["characters"]["playerVocals"][0]]
-
-            if isinstance(nombres[0], str) and isinstance(nombres[1], str):
-                continue
             
             for archivo in archivos:
                 File.copiar_archivo(f"{ruta}/{carpeta}/{archivo}", f"Nuevo Mod/songs/{carpeta}")

@@ -4,7 +4,7 @@ class Normalizacion:
         return texto.lower().lstrip().replace(" ", "-")
 
     def opciones_usuario(texto : str)-> str:
-        return texto.lower().lstrip().replace("á", "a")
+        return texto.lower().lstrip().replace("á", "a").replace("ó", "o")
 
     def nombre_personajes(texto : str)-> str:
         textos = texto.split("-")

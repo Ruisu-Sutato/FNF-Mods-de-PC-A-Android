@@ -1,6 +1,3 @@
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from servicios.convertir_data import Data
 from servicios.convertir_personajes import Convertir_personaje
 from servicios.convertir_semana import Semana
@@ -8,6 +5,7 @@ from servicios.convertir_speakers import Convertir_speakers
 from infraestructura.json_io import Json
 from modelos.modelo_mod import POLYMOD
 from servicios.copiar_archivos import Copiar_archivos_mod
+from servicios.convertir_cancion import Song
 
 def comenzar():
     cumple = False
@@ -24,4 +22,7 @@ def comenzar():
 
     Json.guardar("_polymod_meta", POLYMOD, "Nuevo Mod")
     print("\rMod convertido con exito!")
+
+def cancion():
+    Song().comenzar()
     

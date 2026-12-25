@@ -1,6 +1,3 @@
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from modelos.modelo_semana import SEMANA
 from infraestructura.json_io import Json
 from infraestructura.file_io import File

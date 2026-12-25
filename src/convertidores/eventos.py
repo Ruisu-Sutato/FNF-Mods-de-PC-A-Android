@@ -1,7 +1,4 @@
 import typing
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from servicios.crear_logs import Logs
 class Evento:
     def __init__(self, datos, eventos):
@@ -65,11 +62,11 @@ class Evento:
             "e": "PlayAnimation",
             "v": { "anim": evento[1], "force": True, "target": target}}
         elif evento[0] == "Alt Idle Animation":
-            if evento[1].lower() == "Dad" or evento[1] == "0":
+            if evento[1].lower() == "dad" or evento[1] == "0":
                 v1 = "0"
-            elif evento[1].lower() == "GF" or evento[1] == "1":
+            elif evento[1].lower() == "gf" or evento[1] == "1":
                 v1 = "1"
-            elif evento[1].lower() == "BF" or evento[1] == "2":
+            elif evento[1].lower() == "bf" or evento[1] == "2":
                 v1 = "2"
             else:
                 v1 = "0"
@@ -80,4 +77,7 @@ class Evento:
             "e": "PlayAnimation",
             "v": { "anim": "hey", "force": True, "target": "bf"}}
         else:
-            return {"t" : tiempo, "e" : evento[0], "v" : { "v1": evento[1], "v2":  evento[2]}}
+            evento_por_defecto = {"t" : tiempo, "e" : evento[0], "v" : {}}
+            for i in range(1, len(evento)):
+                evento_por_defecto["v"].setdefault(f"v{i}", evento[i])
+            return evento_por_defecto

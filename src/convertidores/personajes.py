@@ -1,7 +1,4 @@
 from typing import Optional
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from modelos.modelo_personaje import NPC
 from utilidades.normalizacion import Normalizacion
 class Personaje:

@@ -1,7 +1,4 @@
-import sys
-from pathlib import Path
 import os
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from modelos.modelo_mod import MODELO_CARPETA, POLYMOD
 from infraestructura.json_io import Json
 from config.mods import Gestion_de_mods

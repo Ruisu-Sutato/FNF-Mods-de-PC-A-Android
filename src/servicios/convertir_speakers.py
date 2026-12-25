@@ -1,6 +1,3 @@
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from modelos.modelo_speakers import SPEAKERS
 from convertidores.speakers import Speakers
 from infraestructura.json_io import Json

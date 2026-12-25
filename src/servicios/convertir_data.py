@@ -1,6 +1,3 @@
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from modelos.modelo_metadata import METADATA
 from modelos.modelo_chart import CHART
 from modelos.modelo_dialogos import DIALOGOS
@@ -30,37 +27,41 @@ class Data:
             for carpeta in carpetas:
                 archivos = File.encontrar_archivo(f"{ruta}/data/{carpeta}", ".json")
                 if len(archivos) == 0:
-                    print(f"\033El directorio {carpeta} no contiene archivos.\033[0m")
+                    print(f"\033[31mEl directorio {carpeta} no contiene archivos.\033[0m")
                     return
                 
                 canciones = []
-                url_evetos = False
+                url_eventos = False
                 url_dialogos = False
 
                 for archivo in archivos:
                     if archivo.startswith(carpeta):
                         canciones.append(archivo)
                     elif archivo == "events.json":
-                        url_evetos = archivo
+                        url_eventos = archivo
                     elif archivo == "dialogue.json":
                         url_dialogos = archivo
 
                 print(f"Convirtiendo la canción {carpeta}.")
                 archivo_metadata = Json.leer(f"{ruta}/data/{carpeta}/{canciones[0]}")
 
-                self.formato = self.identificar_formato(Json.leer(f"{ruta}/data/{carpeta}/{canciones[0]}"))
+                if not archivo_metadata:
+                    print(f"El archivo {canciones[0]} no soportado o con error")
+                    return
 
-                if url_evetos:
-                    archivo_eventos = Json.leer(f"{ruta}/data/{carpeta}/{url_evetos}")
-                else:
-                    eventos_alternativos = archivo_metadata["events"] if self.formato else archivo_metadata["song"]["events"]
+                self.formato = self.identificar_formato(archivo_metadata)
+
+                if url_eventos:
+                    archivo_eventos = Json.leer(f"{ruta}/data/{carpeta}/{url_eventos}")
+                elif archivo_metadata:
+                    eventos_alternativos = archivo_metadata.get("events", []) if self.formato else archivo_metadata["song"].get("events", [])
                     archivo_eventos = {"events" : eventos_alternativos, "format" : "psych_v1"}
 
 
                 dificultades = []
                 velocidad = {}
                 notas = {}
-                propiedades_cancion = any
+                propiedades_cancion = {"cambio" : False}
                 for cancion in canciones:
                     dificultad = cancion.replace(carpeta, "").replace(".json", "").replace("-", "")
                     if dificultad == "":
@@ -68,22 +69,24 @@ class Data:
                     else:
                         dificultades.append(dificultad)
 
-                    archivo_speed = Json.leer(f"{ruta}/data/{carpeta}/{cancion}")
+                    archivo_leyendo = Json.leer(f"{ruta}/data/{carpeta}/{cancion}")
 
                     if not self.formato:
-                        speed = archivo_speed["song"].get("speed", 2.2)
+                        speed = archivo_leyendo["song"].get("speed", 2.2)
                     else:
-                        speed = archivo_speed.get("speed", 2.2)
+                        speed = archivo_leyendo.get("speed", 2.2)
 
                     velocidad.setdefault(dificultades[-1], speed)
                     
                
-                    notes, propiedades = Instrucciones(Json.leer(f"{ruta}/data/{carpeta}/{cancion}")).convertir()
-                    propiedades_cancion = propiedades if propiedades_cancion == any else propiedades_cancion
+                    notes, propiedades = Instrucciones(archivo_leyendo).convertir()
+                    if not propiedades_cancion["cambio"]:
+                        propiedades_cancion = propiedades
+                        propiedades_cancion["cambio"] = True
                     
                     for dif in dificultades:
                         notas.setdefault(dif, notes)
-                    eventos, evento_alt_idle = Evento(Json.leer(f"{ruta}/data/{carpeta}/{cancion}"), archivo_eventos).convertir()
+                    eventos, evento_alt_idle = Evento(archivo_leyendo, archivo_eventos).convertir()
                     propiedades_cancion["eventos"] = {"alt_idle" : evento_alt_idle}
 
                 self.crear_metadata(archivo_metadata, dificultades)
@@ -154,7 +157,6 @@ class Data:
         nombre = Normalizacion.nombre_archivo_canciones(datos['song'] or "Canción")
 
         Json.guardar(f"{nombre}-chart", chart, f"Nuevo Mod/data/songs/{nombre}")
-
 
     def crear_script(self, propiedades = dict(), player = str, oponente = str, gf = str):
         if player:
