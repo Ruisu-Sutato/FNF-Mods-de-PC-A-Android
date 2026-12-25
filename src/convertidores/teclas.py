@@ -90,7 +90,7 @@ class Instrucciones:
             if propiedades_seccion["must"]:
                 self.propiedades["player"]["sing_alt"] = True
             else:
-                self.propiedades["oponente"]["sing_alt"] = False
+                self.propiedades["oponente"]["sing_alt"] = True
 
         if propiedades_seccion["gf_sing"] and not propiedades_seccion["alt"]:
             self.propiedades["gf_sing"]["sing"] = True

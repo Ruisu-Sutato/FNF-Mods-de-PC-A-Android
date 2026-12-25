@@ -123,15 +123,15 @@ class Data:
         album = album[random.Random().randint(0, len(album) -1)]
 
         metadata["songName"] = datos.get("song", "Canción")
-        metadata["offsets"] if datos.get("offset", {}) == 0 else datos.get("offset", {})
+        metadata["offsets"] = datos.get("offset", {})
         metadata["playData"]["difficulties"] = dificultades
         metadata["playData"]["characters"]["player"] = datos.get("player1", "bf")
         metadata["playData"]["characters"]["playerVocals"][0] = datos.get("player1", "bf")
         metadata["playData"]["characters"]["opponent"] =  datos.get("player2", "")
         metadata["playData"]["characters"]["opponentVocals"][0] = datos.get("player2", "")
         metadata["playData"]["characters"]["girlfriend"] = datos.get("gfVersion", "")
-        metadata["playData"]["stage"] =  datos.get("stage", "mainStageErect")
-        metadata["playData"]["noteStyle"] =  "pixel" if datos.get("player1", "bf").endswith("pixel") else "funkin"
+        metadata["playData"]["stage"] = datos.get("stage", "mainStageErect")
+        metadata["playData"]["noteStyle"] = "pixel" if datos.get("player1", "bf").endswith("pixel") else "funkin"
         metadata["playData"]["ratings"] = ratings
         metadata["playData"]["album"] = album
         metadata["timeChanges"][0]["bpm"] = datos.get("bpm", 123)

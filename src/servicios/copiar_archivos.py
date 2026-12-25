@@ -57,16 +57,16 @@ class Copiar_archivos_mod:
             metadata = Json.leer(f"Nuevo Mod/data/songs/{carpeta}/{carpeta}-metadata.json")
             nombres = [metadata["playData"]["characters"]["opponentVocals"][0], metadata["playData"]["characters"]["playerVocals"][0]]
 
-            if isinstance(nombres[0], str) and isinstance(nombres[0], str):
-                return
+            if isinstance(nombres[0], str) and isinstance(nombres[1], str):
+                continue
             
             for archivo in archivos:
                 File.copiar_archivo(f"{ruta}/{carpeta}/{archivo}", f"Nuevo Mod/songs/{carpeta}")
                 if archivo.lower().endswith("opponent.ogg") and not Path.exists(f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[0]}.ogg"):
                     File.renombrar(f"Nuevo Mod/songs/{carpeta}/{archivo}", f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[0]}.ogg")
 
-            if archivo.lower().endswith("player.ogg") and not Path.exists(f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[1]}.ogg"):
-                File.renombrar(f"Nuevo Mod/songs/{carpeta}/{archivo}", f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[1]}.ogg")
+                if archivo.lower().endswith("player.ogg") and not Path.exists(f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[1]}.ogg"):
+                    File.renombrar(f"Nuevo Mod/songs/{carpeta}/{archivo}", f"Nuevo Mod/songs/{carpeta}/Voices-{nombres[1]}.ogg")
                 
 
     def dialogos(self):

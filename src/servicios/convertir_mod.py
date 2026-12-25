@@ -53,7 +53,7 @@ class Mod:
             dificultades = ["normal"]
         
         metadata["songName"] = datos.get("song", "Canción")
-        metadata["offsets"] if datos.get("offset", {}) == 0 else datos.get("offset", {})
+        metadata["offsets"] = datos.get("offset", {})
         metadata["playData"]["difficulties"] = dificultades
         metadata["playData"]["characters"]["player"] = datos.get("player1", "bf")
         metadata["playData"]["characters"]["playerVocals"][0] = datos.get("player1", "bf")

@@ -5,7 +5,7 @@ MODELO_CARPETA = ["/data/characters",
                   "/data/songs/",
                   "scripts/characters",
                   "scripts/notekinds",
-                  "scripts/events"
+                  "scripts/events",
                   "/images/icons",
                   "/images/dialogue",
                   "/shared/images/characters",

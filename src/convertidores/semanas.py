@@ -12,6 +12,6 @@ class Semanas:
                 "capsule": {
                     "name": datos.get("weekName", "New Week")
                     },
-                    "visible" : not datos.get("hideStoryMode",True),
+                    "visible" : datos.get("hideStoryMode",True),
                 "songs" : canciones
                 }
