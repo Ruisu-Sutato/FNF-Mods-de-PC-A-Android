@@ -61,7 +61,11 @@ class Data:
                 dificultades = []
                 velocidad = {}
                 notas = {}
-                propiedades_cancion = {"cambio" : False}
+                propiedades_cancion = {
+                "player" : {"sing_alt" : False},
+                "oponente" :{"sing_alt" : False},
+                "gf_sing" : {"sing" : False, "sing_alt" : False}
+                }
                 for cancion in canciones:
                     dificultad = cancion.replace(carpeta, "").replace(".json", "").replace("-", "")
                     if dificultad == "":
@@ -80,9 +84,18 @@ class Data:
                     
                
                     notes, propiedades = Instrucciones(archivo_leyendo).convertir()
-                    if not propiedades_cancion["cambio"]:
-                        propiedades_cancion = propiedades
-                        propiedades_cancion["cambio"] = True
+
+                    if not propiedades_cancion["player"]["sing_alt"]:
+                        propiedades_cancion["player"]["sing_alt"] = propiedades["player"]["sing_alt"]
+
+                    if not propiedades_cancion["oponente"]["sing_alt"]:
+                        propiedades_cancion["oponente"]["sing_alt"] = propiedades["oponente"]["sing_alt"]
+
+                    if not propiedades_cancion["gf_sing"]["sing_alt"]:
+                        propiedades_cancion["gf_sing"]["sing_alt"] = propiedades["gf_sing"]["sing_alt"]
+
+                    if not propiedades_cancion["gf_sing"]["sing"]:
+                        propiedades_cancion["gf_sing"]["sing"] = propiedades["gf_sing"]["sing"]
                     
                     for dif in dificultades:
                         notas.setdefault(dif, notes)

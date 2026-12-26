@@ -15,7 +15,7 @@ class Test_teclas(unittest.TestCase):
                             ],
                             "mustHitSection": True,
                             "altAnim": False,
-				            "gfSection": False,
+				            "gfSection": False
                         },
                         {
                             "sectionNotes": [
@@ -25,7 +25,7 @@ class Test_teclas(unittest.TestCase):
                             ],
                             "mustHitSection": False,
                             "altAnim": False,
-                            "gfSection": False,
+                            "gfSection": False
                         },
                         {
                             "sectionNotes": [
@@ -35,7 +35,7 @@ class Test_teclas(unittest.TestCase):
                             ],
                             "mustHitSection": False,
                             "altAnim": True,
-                            "gfSection": False,
+                            "gfSection": False
                         },
                         {
                             "sectionNotes": [
@@ -45,7 +45,7 @@ class Test_teclas(unittest.TestCase):
                             ],
                             "mustHitSection": False,
                             "altAnim": False,
-                            "gfSection": True,
+                            "gfSection": True
                         },
                         {
                             "sectionNotes": [
@@ -55,13 +55,13 @@ class Test_teclas(unittest.TestCase):
                             ],
                             "mustHitSection": False,
                             "altAnim": True,
-                            "gfSection": True,
+                            "gfSection": True
                         },
                         {
                             "sectionNotes": [],
                             "mustHitSection": False,
                             "altAnim": False,
-                            "gfSection": False,
+                            "gfSection": False
                         },
                         {
                             "sectionNotes": [
@@ -71,7 +71,7 @@ class Test_teclas(unittest.TestCase):
                             ],
                             "mustHitSection": True,
                             "altAnim": False,
-                            "gfSection": False,
+                            "gfSection": False
                         }
                     ]
                 }
@@ -103,6 +103,49 @@ class Test_teclas(unittest.TestCase):
         self.assertEqual(notas, resultado)
         self.assertEqual(propiedades, {"player" : {"sing_alt" : True}, "oponente" :{"sing_alt" : True},"gf_sing" : {"sing" : True,"sing_alt" : True}})
 
+    def test_alt_teclas(self):
+        datos = {
+            "song":{
+                "notes": [
+                    {
+                        "sectionNotes": [
+                            [10, 2, 7],
+                            [20, 5, 0],
+                            [40, 0, 0, "Alt Animation"]
+                        ],
+                        "mustHitSection": True,
+                        "altAnim": False,
+                        "gfSection": False,
+                    },
+                    {
+                        "sectionNotes": [
+                            [10, 2, 7],
+                            [20, 5, 0],
+                            [40, 0, 0, "Alt Animation"]
+                        ],
+                        "mustHitSection": True,
+                        "altAnim": False,
+                        "gfSection": True,
+                    },
+                ]
+            }
+        }
 
+        _ ,propiedades = Instrucciones(datos).convertir()
+
+        resultado = {
+            "player" : {
+                "sing_alt" : True
+            },
+            "oponente" :{
+                "sing_alt" : False
+            },
+            "gf_sing" : {
+                "sing" : True,
+                "sing_alt" : True
+            }
+        }
+
+        self.assertEqual(propiedades, resultado)
 
 #python -m unittest discover -v

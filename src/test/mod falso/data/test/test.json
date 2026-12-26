@@ -1,0 +1,57 @@
+{"song" : {
+    "player1" : "bf",
+    "gfVersion" : "",
+    "player2" : "tankman",
+    "song" : "Test :)",
+    "stage" : "mainStageErect",
+    "speed" : 2,
+    "bpm" : 10,
+    "notes" : [
+        {
+            "sectionNotes": [
+                [100, 0, 0],
+                [200, 1, 0],
+                [300, 2, 0],
+                [400, 3, 0, "Alt Animation"],
+                [500, 4, 0],
+                [600, 5, 0],
+                [700, 6, 0],
+                [800, 7, 0]
+            ],
+            "mustHitSection": true,
+            "altAnim": false,
+            "gfSection": false
+        },
+        {
+            "sectionNotes": [
+                [900, 7, 0],
+                [1000, 6, 0],
+                [1100, 5, 0],
+                [1200, 4, 0],
+                [1300, 3, 0, "ugh"],
+                [1400, 2, 0],
+                [1500, 1, 0],
+                [1600, 0, 0]
+            ],
+            "mustHitSection": false,
+            "altAnim": false,
+            "gfSection": false
+        },
+        {
+            "sectionNotes": [
+                [1700, 7, 10],
+                [1800, 6, 20],
+                [1900, 5, 30],
+                [2000, 4, 40],
+                [2100, 3, 50],
+                [2200, 2, 60],
+                [2300, 1, 70],
+                [2400, 0, 80]
+            ],
+            "mustHitSection": false,
+            "altAnim": false,
+            "gfSection": true
+        }
+    ]
+}
+}

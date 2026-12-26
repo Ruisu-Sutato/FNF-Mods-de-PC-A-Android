@@ -1,8 +1,9 @@
-from servicios.comenzar import comenzar, cancion
+from servicios.comenzar import comenzar, cancion, semana_personalizada
 from utilidades.normalizacion import Normalizacion
 
 print(" Bienvenido ".center(38, "-"))
-print("opciones:\nConvertir - Convierte un mod a android\nCanción - Convierte una canción a android")
+print("opciones:\nConvertir - Convierte un mod a android\nCanción - Convierte una canción a android\n" \
+"Semana Personalizada - Crea tu propia semana")
 print("-" * 38)
 
 while True:
@@ -11,5 +12,7 @@ while True:
         comenzar()
     elif opcion == "cancion":
         cancion()
+    elif opcion == "semana personalizada":
+        semana_personalizada()
     else:
         print("Opcion no valida.")
