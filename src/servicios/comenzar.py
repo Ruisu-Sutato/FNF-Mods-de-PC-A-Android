@@ -7,6 +7,7 @@ from modelos.modelo_mod import POLYMOD
 from servicios.copiar_archivos import Copiar_archivos_mod
 from servicios.convertir_cancion import Song
 from servicios.semana_personalizada import Semana_personalizada
+from servicios.convertir_personaje_xml import Personje_xml
 
 def comenzar():
     cumple = False
@@ -29,4 +30,7 @@ def cancion():
 
 def semana_personalizada():
     Semana_personalizada().comenzar()
+
+def xml_personaje():
+    Personje_xml().comenzar()
     

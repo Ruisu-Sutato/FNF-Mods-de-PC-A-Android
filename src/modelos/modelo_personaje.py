@@ -4,7 +4,7 @@ NPC = {
 "assetPath" : "characters/senpai",
 "singTime" :  0,
 "isPixel" : False,
-"scale" :  4,
+"scale" : 4,
 "flipX" : True,
 "healthIcon" : {
     "id": "senpai",

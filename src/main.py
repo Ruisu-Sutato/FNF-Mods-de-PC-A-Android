@@ -1,9 +1,10 @@
-from servicios.comenzar import comenzar, cancion, semana_personalizada
+from servicios.comenzar import comenzar, cancion, semana_personalizada, xml_personaje
 from utilidades.normalizacion import Normalizacion
+from servicios.convertir_personaje_xml import Personje_xml
 
 print(" Bienvenido ".center(38, "-"))
 print("opciones:\nConvertir - Convierte un mod a android\nCanción - Convierte una canción a android\n" \
-"Semana Personalizada - Crea tu propia semana")
+"Semana Personalizada - Crea tu propia semana\nXml - Crea archivos de personajes mediante su archivo xml.")
 print("-" * 38)
 
 while True:
@@ -14,5 +15,7 @@ while True:
         cancion()
     elif opcion == "semana personalizada":
         semana_personalizada()
+    elif opcion == "xml":
+        xml_personaje()
     else:
         print("Opcion no valida.")

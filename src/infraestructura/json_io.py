@@ -3,11 +3,10 @@ import os
 from typing import Optional
 import sys
 from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from servicios.crear_logs import Logs
 
 class Json:
-    def leer(url : str)-> dict | False:
+    def leer(url : str)-> dict:
         try:
             if url.lstrip() == "" : return False
             with open(f"{url}", "r", encoding="utf-8") as f:

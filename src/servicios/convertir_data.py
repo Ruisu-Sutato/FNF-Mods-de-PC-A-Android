@@ -3,6 +3,7 @@ from modelos.modelo_chart import CHART
 from modelos.modelo_dialogos import DIALOGOS
 from modelos.modelos_scripts import ALT_SCRIPT, ALT_NOTEKINDS, CASE_ALT, EVENTO_ALT_IDLE, CASE_GF_SING_PLAYER
 from modelos.modelos_scripts import CASE_GF_SING, FUNCION_ONNOTEMISS, FUNCION_ONNOTEMISS_PLAYER
+from modelos.modelo_merge import PLAYER_MERGE
 from infraestructura.json_io import Json
 from infraestructura.file_io import File
 from convertidores.teclas import Instrucciones
@@ -10,6 +11,7 @@ from convertidores.eventos import Evento
 from convertidores.dialogos import Dialogos
 from utilidades.normalizacion import Normalizacion
 from servicios.crear_logs import Logs
+from pathlib import Path
 import random
 
 class Data:
@@ -152,6 +154,10 @@ class Data:
         metadata["playData"]["album"] = album
         metadata["timeChanges"][0]["bpm"] = datos.get("bpm", 123)
 
+        player = metadata["playData"]["characters"]["player"].lower()
+        if player.startswith("pico") or player.endswith("pico"):
+            self.merge_pico(player)
+
         nombre = Normalizacion.nombre_archivo_canciones(metadata['songName'] or "Canción")
 
         Json.guardar(f"{nombre}-metadata", metadata, f"Nuevo Mod/data/songs/{nombre}")
@@ -222,6 +228,24 @@ class Data:
         if propiedades["player"]["sing_alt"] or propiedades["oponente"]["sing_alt"] or propiedades["gf_sing"]["sing_alt"]:
             File.crear("alt.hxc", "Nuevo Mod/scripts/notekinds", ALT_NOTEKINDS)
 
+    def merge_pico(self, player = str):
+        if Path.exists("Nuevo Mod/_merge/data/players/pico.json"):
+            pico = Json.leer("Nuevo Mod/_merge/data/players/pico.json")
+        else:
+            pico = []
+
+        merge = PLAYER_MERGE
+
+        existe = False
+        for versiones in pico:
+            if versiones["value"] == player:
+                existe = True
+
+        if not existe:
+            merge["value"] = player
+            pico.append(merge)
+            Json.guardar("pico", pico, "Nuevo Mod/_merge/data/players")
+            print(f"La canción se visualizara en el freeplay de Pico.")
 
 """
 self.propiedades = {
