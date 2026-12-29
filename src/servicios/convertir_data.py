@@ -10,6 +10,7 @@ from convertidores.teclas import Instrucciones
 from convertidores.eventos import Evento
 from convertidores.dialogos import Dialogos
 from utilidades.normalizacion import Normalizacion
+from config.ajustes import Ajustes
 from servicios.crear_logs import Logs
 from pathlib import Path
 import random
@@ -126,6 +127,7 @@ class Data:
 
     def crear_metadata(self, datos : dict, dificultades : list):
         metadata = METADATA
+        ajustes_stage = Ajustes().valor_ajustes()
         if not self.formato:
             datos = datos["song"]
 
@@ -140,6 +142,17 @@ class Data:
         album = ["volume1", "volume2", "volume3", "volume4", "expansion1", "expansion2"]
         album = album[random.Random().randint(0, len(album) -1)]
 
+        if ajustes_stage["stages"] == "deafault":
+            stage = datos.get("stage", "mainStageErect")
+        elif ajustes_stage["stages"] == "random": 
+            escenarios = ["limoRide", "limoRideErect", "mainStage", "mainStageErect", "mallEvil",
+                          "mallXmas", "mallXmasErect", "phillyBlazin", "phillyStreets", "phillyStreetsErect", 
+                          "phillyTrain", "phillyTrainErect", "school", "schoolErect", "schoolEvil", "schoolEvilErect",
+                          "spookyMansion", "tankmanBattlefield", "tankmanBattlefieldErect"]
+            stage = escenarios[random.Random().randint(0, len(escenarios) -1)]
+        else:
+            stage = ajustes_stage["stages"]
+
         metadata["songName"] = datos.get("song", "Canción")
         metadata["offsets"] = datos.get("offset", {})
         metadata["playData"]["difficulties"] = dificultades
@@ -148,7 +161,7 @@ class Data:
         metadata["playData"]["characters"]["opponent"] =  datos.get("player2", "")
         metadata["playData"]["characters"]["opponentVocals"][0] = datos.get("player2", "")
         metadata["playData"]["characters"]["girlfriend"] = datos.get("gfVersion", "")
-        metadata["playData"]["stage"] = datos.get("stage", "mainStageErect")
+        metadata["playData"]["stage"] = stage
         metadata["playData"]["noteStyle"] = "pixel" if datos.get("player1", "bf").endswith("pixel") else "funkin"
         metadata["playData"]["ratings"] = ratings
         metadata["playData"]["album"] = album

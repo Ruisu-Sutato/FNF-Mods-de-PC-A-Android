@@ -43,7 +43,7 @@ class Personje_xml:
                 animaciones_personaje.append({"name": "singRIGHT", "prefix": animacion})
             elif animacion.lower().endswith("up"):
                 animaciones_personaje.append({"name": "singUP", "prefix": animacion})
-            elif animacion.lower().endswith("idle dance") or animacion.lower().endswith("idle"):
+            elif animacion.lower().endswith("idle dance") or animacion.lower().endswith("idle") or animacion.lower().endswith("dancing beat"):
                 animaciones_personaje.append({"name": "idle", "prefix": animacion})
             elif animacion.lower().endswith("firstdeath"):
                 animaciones_personaje.append({"name": "firstDeath", "prefix": animacion})
@@ -51,6 +51,11 @@ class Personje_xml:
                 animaciones_personaje.append({"name": "deathLoop", "prefix": animacion})
             elif animacion.lower().endswith("deathconfirm"):
                 animaciones_personaje.append({"name": "deathConfirm", "prefix": animacion})
+            elif animacion.lower().endswith("cheer"):
+                animaciones_personaje.append({"name": "combo50", "prefix": animacion})
+                animaciones_personaje.append({"name": "cheer", "prefix": animacion})
+            elif animacion.lower().endswith("sad"):
+                animaciones_personaje.append({"name": "drop70", "prefix": animacion})
             else:
                 animaciones_personaje.append({"name": animacion, "prefix": animacion})
 
@@ -66,6 +71,7 @@ class Personje_xml:
         personaje["animations"] = animaciones_personaje
 
         Json.guardar(ultimo_archivo.replace(".xml", ""), personaje, "Personajes XML")
+        print("Personaje convertido con exito!")
 
 
     def comenzar(self):

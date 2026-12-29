@@ -1,8 +1,6 @@
 import json
 import os
 from typing import Optional
-import sys
-from pathlib import Path
 from servicios.crear_logs import Logs
 
 class Json:
